@@ -1,0 +1,287 @@
+import pyautogui as pa
+from time import sleep
+from random import sample, choice, randint
+import pyperclip
+
+
+pa.FAILSAFE= True
+atividades={ "Trabalho": ['RG','Reunioes'],
+                 "faculdade": ['Estudar'],
+                 "pessoal": ['Treinar','Estudar']
+    }
+pesada=[]
+
+def fazercheckin():
+
+    adicional= str(input('há algo na PROJUNIOR a mais?\n')).strip().lower()
+    if "sim" in adicional:
+        adicional = adicional[4:].capitalize()
+        atividades["pro"].append(adicional)
+        pesada.append(adicional)
+        print('adicionado')
+
+    adicional = input('há algo na FACULDADE a mais?\n').strip().lower()
+    if "sim" in adicional:
+        adicional =adicional[4:].capitalize()
+        atividades["faculdade"].append(adicional)
+        pesada.append(adicional)
+        print('adicionado')
+
+    adicional = input("ha algo na vida PESSOAL a mais?\n").strip().lower()
+    if "sim" in adicional:
+        adicional = adicional[4:].capitalize()
+        atividades["pessoal"].append(adicional)
+        pesada.append(adicional)
+        print('adicionado')
+
+    print(atividades)
+
+
+
+    #========================================================
+    #Trabalho
+    try:
+        resu = sample(atividades["pro"],3)
+        atvPro = f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣{resu[2]}"
+    except ValueError:
+        resu = sample(atividades["pro"],2)
+        atvPro = f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣"
+
+    #FACUL
+    try:
+        resu = sample(atividades["faculdade"],3)# resu = [e1,e2,e3]
+        atvFacul=f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣{resu[2]}"
+    except ValueError:
+        try:
+            resu = sample(atividades["faculdade"], 2)
+            atvFacul = f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣"
+        except ValueError:
+            resu = sample(atividades["faculdade"],1)
+            atvFacul = f"1️⃣{resu[0]}\n2️⃣\n3️⃣"
+    #PESSOAL
+    try:
+        resu= sample(atividades["pessoal"],3)
+        atvPessoal = f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣{resu[2]}"
+
+    except ValueError:
+        resu = sample(atividades["pessoal"],2)
+        atvPessoal=f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣"
+    #========================================================
+
+    #ESCALA
+    prioridades = 0
+    if 'Case' in atividades["pro"] or 'Capacitacoes' in atividades["pro"] or 'Projeto' in atividades["pro"]:
+        nPro = 5
+    else:
+        nPro = randint(2,3)
+
+    if 'Prova' in atividades["faculdade"] or 'Trabalho' in atividades["faculdade"]:
+        nFacul = 5
+        prioridades = 1
+    else:
+        nFacul = randint(2,4)
+
+    if 'Rep' in atividades["pessoal"] and prioridades !=1:
+        nPessoal = 5
+    else:
+        nPessoal = randint(1,3)
+
+    #========================================================
+
+    #ATIVIDADE PESADA
+    try:
+        atvPesada = choice(pesada)
+
+    except IndexError:
+        atvPesada = choice(('estudar','treinar'))
+
+    vermelhos= ('Prova','Case','Rep')
+    if atvPesada in vermelhos :
+        atvPesada =  atvPesada + "🔴"
+    elif atvPesada in pesada :
+        atvPesada = atvPesada + "🟠"
+    elif atvPesada not in pesada:
+        atvPesada = atvPesada + "🟢"
+    print(atvPesada)
+    #========================================================
+
+    #========================================================
+
+    #SENTIMENTO
+
+    if 'Prova' in atividades["faculdade"] or 'Case' in atividades["pro"]:
+        escolha = choice(('nervoso','cansado'))
+    else:
+        escolha = choice(('calmo','animado','cansado'))
+    #========================================================
+
+
+
+    checkin=f"""[CHECK IN]
+    
+Bom dia gente!!! 
+
+✅ PRIORIDADES 
+
+Trabalho_X:
+{atvPro}
+
+Faculdade: 
+{atvFacul}
+
+Pessoal:
+{atvPessoal}
+
+✅ ESCALAS (1 a 5): 
+
+📌 Pro Junior: {nPro}
+📌 Faculdade: {nFacul}
+📌 Pessoal: {nPessoal}
+
+✅ Qual atividade vai ser mais pesada na sua semana + bolinha de nível 
+🟢🟡🟠🔴
+{atvPesada}
+✅ Sentimento da sua semana? 
+{escolha}
+✅ Precisa de ajuda na semana? Se sim, de quem? 
+Nop
+⚠️ Gestores dos projetos, mandem os check-ins nos grupos de projetos também ATÉ AS 20:00
+
+Prazo até as 23:59 (🚨SEM ATRASOS🚨)"""
+
+    return checkin
+def fazercheckup():
+    #================================================================================
+    #REMOVENDO AS QUE JA ACONTECERAM:
+    atividades['pro'].remove('RG')
+    atividades['pro'].remove('Reunioes')
+    #===============================================================================
+    #ATIVIDADES NOVAS
+    adicional=[]
+    n = int(input('Quantas tarefas adicionais?'))
+    if n>0:
+        for vezes in range(0,n):
+            atv = input('Quais((area) (conteudo))\n').lower()#pro, facul, pessoal
+
+            atv = atv.split() #atv = [(area),(conteudo)]
+            area = atv[0]
+            if area == 'facul':
+                area = 'faculdade'
+            conteudo = atv[1].capitalize()
+            atividades[f'{area}'].append(conteudo)
+            adicional.append(conteudo)
+            print('adicionado')
+
+    #===============================================================================
+    #FORMATANDO
+
+    #pro
+
+    resu = sample(atividades["pro"],min(3,len(atividades["pro"])))
+    for indice,valor in enumerate(resu):
+        if valor == 'Capacitacoes':
+            resu[indice]= resu[indice]+'🔴'
+        elif valor == 'Reuniao':
+            resu[indice] = resu[indice] + choice(['🔴','🟡'])
+        elif 'Capacitacoes'not in resu[indice] and 'Reuniao' not in resu[indice]:
+            resu[indice] += '🟢'
+    while len(resu)<3:
+        resu.append("")
+    atvPro = f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣{resu[2]}"
+    #------
+    #facul
+    resu = sample(atividades['faculdade'],min(3,len(atividades["faculdade"])))
+    for indice,valor in enumerate(resu):
+        if valor == 'Prova':
+            resu[indice]= resu[indice]+'🔴'
+        elif valor == 'Trabalho':
+            resu[indice] = resu[indice] + choice(['🔴','🟡'])
+        elif 'Prova'not in resu[indice] and 'Trabalho' not in resu[indice]:
+            resu[indice] += '🟢'
+    while len(resu)<3:
+        resu.append("")
+    atvFacul = f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣{resu[2]}"
+    #-------
+    #pessoal
+    resu = sample(atividades["pessoal"],min(3,len(atividades["pessoal"])))
+    for indice,valor in enumerate(resu):
+        if valor == 'Rep' or valor == 'Freela':
+            resu[indice] = resu[indice] + choice(['🔴', '🟡'])
+
+        else:
+            resu[indice] += '🟢'
+    while len(resu)<3:
+        resu.append("")
+    atvPessoal = f"1️⃣{resu[0]}\n2️⃣{resu[1]}\n3️⃣{resu[2]}"
+    #===============================================================================
+    #MAIS PESADA
+    novas = "sim"
+    if 'Prova' in adicional:
+        maisPesada = 'Prova'
+    elif 'Trabalho' in adicional:
+        maisPesada = 'Trabalho'
+    elif 'Prova' not in adicional and 'Trabalho' not in adicional:
+        if not adicional:
+            maisPesada = choice(atividades['pessoal'])
+            novas = "Nop"
+        else:
+            maisPesada =choice(adicional)
+
+
+    return f"""[CHECK UP] 
+    
+✅ PRIORIDADES (coloque a bolinha de andamento 🔴🟡🟢) 
+
+Pro Junior:
+{atvPro}
+
+Faculdade: 
+{atvFacul}
+
+Pessoal:
+{atvPessoal}
+
+✅ Atividade + pesada: 
+{maisPesada}
+✅ Surgiu alguma nova prioridade? Se sim, colocar aqui com a bolinha de dificuldade e andamento nessa ordem.
+{novas}
+✅ Precisa de ajuda? 
+nop
+⚠️ Gestores dos projetos mandem os check-ups nos grupos de projetos também ATÉ AS 20:00
+
+Prazo até as 23:59 (🚨SEM ATRASOS🚨)"""
+
+def enviar(grupo):
+    pa.press('win')
+    pa.write('telegram')
+    sleep(1)
+    pa.press('ENTER')
+    sleep(1)
+    pa.click(x=115, y=62)
+    sleep(1)
+    pa.write(grupo)
+    pa.click(x=128, y=126)
+    sleep(1)
+    pa.click(x=813, y=1105)
+    pa.keyDown('ctrl')
+    pa.press('v')
+    sleep(1)
+    pa.keyUp('ctrl')
+    pa.press('ENTER')
+
+
+n = int(input('1.Check-in\n2.Check-up\n3.Check-out\n'))
+if n==1:
+    check = fazercheckin()
+elif n==2:
+    check = fazercheckup()
+pyperclip.copy(check)
+print(check)
+input('APERTE ENTER PARA ENVIAR')
+
+grp = "[T.I.] Check-in/up/out - 2026"
+#grp = 'eu'
+
+enviar(grp)
+
+#print(check)
